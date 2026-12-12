@@ -1,0 +1,17 @@
+name: Bug Report
+description: Report a false positive, false negative, or crash in repoguard
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction snippet
+    validations:
+      required: true
