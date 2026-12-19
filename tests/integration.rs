@@ -116,3 +116,60 @@ jobs:
         report.findings
     );
 }
+
+#[test]
+fn gha004_fixture_workflows_flag_head_checkout_only_under_pull_request_target() {
+    let fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/gha004");
+
+    for (fixture, expect_gha004) in [
+        ("vulnerable-head-sha.yml", true),
+        ("vulnerable-head-ref.yml", true),
+        ("safe-pull-request.yml", false),
+        ("safe-base-checkout.yml", false),
+    ] {
+        let dir = tempdir().unwrap();
+        let wf_dir = dir.path().join(".github/workflows");
+        std::fs::create_dir_all(&wf_dir).unwrap();
+        let content = std::fs::read_to_string(format!("{fixtures}/{fixture}")).unwrap();
+        std::fs::write(wf_dir.join(fixture), content).unwrap();
+
+        let report = scan_repository(dir.path(), &Config::default(), None).unwrap();
+        let gha004: Vec<_> = report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "GHA004")
+            .collect();
+
+        if expect_gha004 {
+            assert_eq!(gha004.len(), 1, "{fixture}: expected one GHA004 finding");
+            assert_eq!(
+                gha004[0].severity,
+                repoguard::rules::Severity::Critical,
+                "{fixture}: GHA004 must be high severity"
+            );
+
+            let sarif = format_report(&report, OutputFormat::Sarif);
+            assert!(
+                sarif.contains("\"id\": \"GHA004\""),
+                "{fixture}: SARIF rule metadata"
+            );
+            assert!(
+                sarif.contains("\"ruleId\": \"GHA004\""),
+                "{fixture}: SARIF result"
+            );
+            assert!(
+                sarif.contains("\"level\": \"error\""),
+                "{fixture}: SARIF level"
+            );
+
+            let gha = format_report(&report, OutputFormat::Github);
+            assert!(
+                gha.contains(&format!("::error file=.github/workflows/{fixture}")),
+                "{fixture}: GitHub annotation, got: {gha}"
+            );
+            assert!(gha.contains("title=repoguard GHA004"), "{fixture}: {gha}");
+        } else {
+            assert!(gha004.is_empty(), "{fixture}: unexpected GHA004 findings");
+        }
+    }
+}
