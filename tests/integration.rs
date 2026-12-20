@@ -78,6 +78,37 @@ jobs:
 }
 
 #[test]
+fn detects_broken_relative_links_in_readme() {
+    let dir = tempdir().unwrap();
+    std::fs::create_dir_all(dir.path().join("docs")).unwrap();
+    std::fs::write(dir.path().join("docs/guide.md"), "# Guide\n").unwrap();
+    std::fs::write(
+        dir.path().join("README.md"),
+        "# Repo\n[Guide](docs/guide.md#setup)\n![Logo](docs/guide.md)\n[Broken](docs/missing.md)\n![Broken image](assets/logo.png)\n[Web](https://example.com)\n[Anchor](#top)\n",
+    )
+    .unwrap();
+
+    let report = scan_repository(dir.path(), &Config::default(), None).unwrap();
+    let hyg005: Vec<_> = report
+        .findings
+        .iter()
+        .filter(|f| f.rule_id == "HYG005")
+        .collect();
+    assert_eq!(
+        hyg005.len(),
+        2,
+        "expected exactly 2 broken-link findings, got: {hyg005:?}"
+    );
+    assert!(hyg005.iter().all(|f| f.file == "README.md"));
+    assert!(hyg005.iter().any(|f| f.message.contains("docs/missing.md")));
+    assert!(hyg005.iter().any(|f| f.message.contains("assets/logo.png")));
+    assert!(
+        !hyg005.iter().any(|f| f.message.contains("docs/guide.md")),
+        "valid links (incl. anchor fragments) must not be flagged"
+    );
+}
+
+#[test]
 fn clean_repository_passes_with_zero_findings() {
     let dir = tempdir().unwrap();
     let wf_dir = dir.path().join(".github/workflows");

@@ -90,6 +90,7 @@ Every rule lives in its own standalone file under [`src/rules/`](src/rules/) —
 | `HYG002` | `valid-license` | `hygiene` | `error` / `warning` | Missing, empty, or unreplaced-template `LICENSE` file |
 | `HYG003` | `security-policy` | `hygiene` | `warning` | Missing `SECURITY.md` vulnerability disclosure policy |
 | `HYG004` | `large-file-or-binary` | `hygiene` | `warning` | Oversized files or accidental binary blobs (> 2 MiB by default) |
+| `HYG005` | `broken-relative-links` | `hygiene` | `warning` | Relative Markdown links in `README.md` pointing at missing files or directories |
 
 ### Configuration (`repoguard.toml`)
 
@@ -102,6 +103,10 @@ ignore_paths = ["tests/fixtures", "vendor/"]
 
 # Custom max file size for HYG004 (bytes)
 max_file_bytes = 2097152
+
+# Override the severity of individual rules (info, warning, error, critical)
+[severity]
+HYG005 = "error"
 ```
 
 Suppress an intentional test fixture line inline with `repoguard:ignore`.
