@@ -1,4 +1,5 @@
 pub mod ai_slop;
+pub mod broken_links;
 pub mod large_binary;
 pub mod license_check;
 pub mod pull_request_target;
@@ -109,5 +110,6 @@ pub fn builtin_rules() -> Vec<Box<dyn Rule>> {
         Box::new(license_check::LicenseCheckRule),
         Box::new(security_policy::SecurityPolicyRule),
         Box::new(large_binary::LargeBinaryRule),
+        Box::new(broken_links::BrokenLinksRule),
     ]
 }
