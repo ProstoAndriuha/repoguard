@@ -86,6 +86,7 @@ Every rule lives in its own standalone file under [`src/rules/`](src/rules/) —
 | `GHA002` | `workflow-permissions` | `supply-chain` | `error` / `critical` | Missing top-level `permissions:` block or overly broad `permissions: write-all` |
 | `GHA003` | `gha-script-injection` | `supply-chain` | `critical` | Untrusted `${{ github.event.* }}` / `${{ inputs.* }}` interpolated inside `run:` shell commands |
 | `SEC001` | `secret-leak` | `security` | `critical` | Hardcoded API keys (OpenAI, Anthropic, xAI, GitHub, Google, AWS, Stripe, Slack) & private keys |
+| `SEC002` | `env-file-committed` | `security` | `critical` | Committed `.env` / `.env.*` files (safe templates like `.env.example`, `.env.sample`, `.env.template` are allowed) |
 | `HYG001` | `ai-slop-markers` | `hygiene` | `error` | Unremoved LLM ellipsis placeholders, conversational AI preambles, and placeholder API keys |
 | `HYG002` | `valid-license` | `hygiene` | `error` / `warning` | Missing, empty, or unreplaced-template `LICENSE` file |
 | `HYG003` | `security-policy` | `hygiene` | `warning` | Missing `SECURITY.md` vulnerability disclosure policy |
