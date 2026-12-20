@@ -72,6 +72,19 @@ repoguard rules
 
 # Generate starter repoguard.toml
 repoguard init
+
+# Pin unpinned GitHub Actions to commit SHAs (requires git network access)
+repoguard fix --dry-run
+repoguard fix
+```
+
+### pre-commit
+
+```yaml
+- repo: https://github.com/ProstoAndriuha/repoguard
+  rev: v0.1.0
+  hooks:
+    - id: repoguard
 ```
 
 ---
